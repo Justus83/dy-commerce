@@ -1,0 +1,22 @@
+CREATE TABLE notification_email_outbox (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    user_id CHAR(36) NOT NULL,
+    business_id CHAR(36) NOT NULL,
+    event_type VARCHAR(80) NOT NULL,
+    reference_id CHAR(36) NULL,
+    title VARCHAR(160) NOT NULL,
+    body VARCHAR(1000) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    attempts INT NOT NULL DEFAULT 0,
+    lease_token CHAR(36) NULL,
+    claimed_at TIMESTAMP(6) NULL,
+    next_attempt_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    sent_at TIMESTAMP(6) NULL,
+    last_error VARCHAR(250) NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    INDEX ix_notification_outbox_ready (status,next_attempt_at),
+    UNIQUE KEY uq_notification_email_event (user_id,business_id,event_type,reference_id),
+    CONSTRAINT chk_notification_email_status CHECK (status IN ('PENDING','PROCESSING','SENT','FAILED')),
+    CONSTRAINT fk_notification_outbox_user FOREIGN KEY (user_id) REFERENCES app_users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_notification_outbox_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

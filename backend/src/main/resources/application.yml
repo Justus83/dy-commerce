@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: dy-commerce-api
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 7MB
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/dy_commerce?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8080}
+
+app:
+  security:
+    jwt:
+      issuer: dy-commerce
+      secret: ${JWT_SECRET:local-development-secret-change-before-use-32-byte-minimum}
+      lifetime: PT8H
+    encryption-key: ${APP_ENCRYPTION_KEY:}
+  cors:
+    allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  platform:
+    admin-emails: ${PLATFORM_ADMIN_EMAILS:}
+  mpesa:
+    callback-base-url: ${MPESA_CALLBACK_BASE_URL:}
+  pesapal:
+    pos-consumer-key: ${PESAPAL_POS_CONSUMER_KEY:}
+    pos-consumer-secret: ${PESAPAL_POS_CONSUMER_SECRET:}
+    pos-verification-api-key: ${PESAPAL_POS_VERIFICATION_API_KEY:}
+    environment: ${PESAPAL_ENVIRONMENT:SANDBOX}
+    subscription-consumer-key: ${PESAPAL_SUBSCRIPTION_CONSUMER_KEY:}
+    subscription-consumer-secret: ${PESAPAL_SUBSCRIPTION_CONSUMER_SECRET:}
+    subscription-ipn-id: ${PESAPAL_SUBSCRIPTION_IPN_ID:}
+    public-base-url: ${PESAPAL_PUBLIC_BASE_URL:}
+    frontend-url: ${FRONTEND_ORIGIN:http://localhost:5173}
+  media:
+    storage-dir: ${MEDIA_STORAGE_DIR:./uploads}
+  ai:
+    provider: ${AI_PROVIDER:GEMINI}
+    google:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: ${OPENAI_MODEL:gpt-4.1-mini}
+  messaging:
+    meta:
+      graph-version: ${META_GRAPH_API_VERSION:v27.0}
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    from: ${SMTP_FROM:}
+    tls: ${SMTP_TLS:STARTTLS}
+    poll-ms: ${SMTP_POLL_MS:30000}
+

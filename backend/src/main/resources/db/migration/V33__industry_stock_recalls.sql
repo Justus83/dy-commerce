@@ -1,0 +1,20 @@
+CREATE TABLE inventory_recalls (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    business_id CHAR(36) NOT NULL,
+    variant_id CHAR(36) NOT NULL,
+    branch_id CHAR(36) NULL,
+    tracking_type VARCHAR(12) NOT NULL,
+    tracking_code VARCHAR(120) NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'ACTIVE',
+    created_by CHAR(36) NOT NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    INDEX ix_inventory_recall_lookup (business_id,variant_id,tracking_type,tracking_code,status),
+    INDEX ix_inventory_recall_branch (business_id,branch_id,status),
+    CONSTRAINT fk_inventory_recall_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+    CONSTRAINT fk_inventory_recall_variant FOREIGN KEY (business_id,variant_id) REFERENCES inventory_variants(business_id,id),
+    CONSTRAINT fk_inventory_recall_branch FOREIGN KEY (branch_id) REFERENCES business_branches(id),
+    CONSTRAINT fk_inventory_recall_user FOREIGN KEY (created_by) REFERENCES app_users(id),
+    CONSTRAINT chk_inventory_recall_type CHECK (tracking_type IN ('BATCH','SERIAL')),
+    CONSTRAINT chk_inventory_recall_status CHECK (status IN ('ACTIVE','CLOSED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

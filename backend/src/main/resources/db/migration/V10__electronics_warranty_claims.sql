@@ -1,0 +1,22 @@
+CREATE TABLE warranty_claims (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    business_id CHAR(36) NOT NULL,
+    branch_id CHAR(36) NOT NULL,
+    serial_id CHAR(36) NOT NULL,
+    sale_id CHAR(36) NOT NULL,
+    issue_description VARCHAR(500) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    resolution VARCHAR(500) NULL,
+    created_by CHAR(36) NOT NULL,
+    updated_by CHAR(36) NOT NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    INDEX ix_warranty_claims_business (business_id, status, created_at),
+    CONSTRAINT fk_warranty_claim_business FOREIGN KEY (business_id) REFERENCES businesses (id) ON DELETE CASCADE,
+    CONSTRAINT fk_warranty_claim_branch FOREIGN KEY (branch_id) REFERENCES business_branches (id),
+    CONSTRAINT fk_warranty_claim_serial FOREIGN KEY (serial_id) REFERENCES inventory_serials (id),
+    CONSTRAINT fk_warranty_claim_sale FOREIGN KEY (sale_id) REFERENCES sales (id),
+    CONSTRAINT fk_warranty_claim_creator FOREIGN KEY (created_by) REFERENCES app_users (id),
+    CONSTRAINT fk_warranty_claim_updater FOREIGN KEY (updated_by) REFERENCES app_users (id),
+    CONSTRAINT chk_warranty_claim_status CHECK (status IN ('OPEN','IN_REPAIR','RESOLVED','REPLACED','CANCELLED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

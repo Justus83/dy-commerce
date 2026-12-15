@@ -1,0 +1,43 @@
+CREATE TABLE customer_ai_order_drafts (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    business_id CHAR(36) NOT NULL,
+    branch_id CHAR(36) NOT NULL,
+    approval_token_hash CHAR(64) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    request_text VARCHAR(400) NOT NULL,
+    customer_name VARCHAR(160) NOT NULL,
+    customer_email VARCHAR(254) NULL,
+    customer_phone VARCHAR(40) NULL,
+    delivery_method VARCHAR(16) NOT NULL,
+    delivery_address VARCHAR(500) NULL,
+    merchandise_total DECIMAL(15,2) NOT NULL,
+    shipping_fee DECIMAL(15,2) NOT NULL,
+    total DECIMAL(15,2) NOT NULL,
+    created_by CHAR(36) NULL,
+    order_id CHAR(36) NULL,
+    expires_at TIMESTAMP(6) NOT NULL,
+    approved_at TIMESTAMP(6) NULL,
+    created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    UNIQUE KEY uq_customer_ai_order_draft_token (approval_token_hash),
+    INDEX ix_customer_ai_order_draft_business (business_id, status, created_at),
+    CONSTRAINT fk_customer_ai_order_draft_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+    CONSTRAINT fk_customer_ai_order_draft_branch FOREIGN KEY (branch_id) REFERENCES business_branches(id),
+    CONSTRAINT fk_customer_ai_order_draft_user FOREIGN KEY (created_by) REFERENCES app_users(id),
+    CONSTRAINT fk_customer_ai_order_draft_order FOREIGN KEY (order_id) REFERENCES customer_orders(id),
+    CONSTRAINT chk_customer_ai_order_draft_status CHECK (status IN ('PENDING','APPROVED','EXPIRED','CANCELLED')),
+    CONSTRAINT chk_customer_ai_order_draft_delivery CHECK (delivery_method IN ('PICKUP','DELIVERY')),
+    CONSTRAINT chk_customer_ai_order_draft_totals CHECK (merchandise_total >= 0 AND shipping_fee >= 0 AND total >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE customer_ai_order_draft_items (
+    id CHAR(36) NOT NULL PRIMARY KEY,
+    draft_id CHAR(36) NOT NULL,
+    business_id CHAR(36) NOT NULL,
+    variant_id CHAR(36) NOT NULL,
+    quantity DECIMAL(15,3) NOT NULL,
+    unit_price DECIMAL(15,2) NOT NULL,
+    line_total DECIMAL(15,2) NOT NULL,
+    CONSTRAINT fk_customer_ai_order_draft_item_draft FOREIGN KEY (draft_id) REFERENCES customer_ai_order_drafts(id) ON DELETE CASCADE,
+    CONSTRAINT fk_customer_ai_order_draft_item_variant FOREIGN KEY (business_id, variant_id) REFERENCES inventory_variants(business_id, id),
+    CONSTRAINT chk_customer_ai_order_draft_item CHECK (quantity > 0 AND unit_price >= 0 AND line_total >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
